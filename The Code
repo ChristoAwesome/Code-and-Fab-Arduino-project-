@@ -105,4 +105,47 @@ void loop() {
   }
 
   lastSwitch2State = currentSwitch2State;
+
+//   // SCENE 3
+  int currentSwitch3State = digitalRead(switch3Pin); 
+
+if (currentSwitch3State == LOW && lastSwitch3State == HIGH) { 
+
+    turnAllLedsOff(); 
+
+    activeScene = 3; 
+    scene3LedState = false; 
+    scene3previousMillis = millis(); 
+    scene3Interval = random(150, 500); 
+
+} 
+
+  lastSwitch3State = currentSwitch3State;
+
+//   // SCENE 3 FLICKERED LIGHTS
+if (activeScene == 3) { 
+
+    unsigned long currentMillis = millis(); 
+
+    if (currentMillis - scene3previousMillis >= scene3Interval) { 
+        scene3previousMillis = currentMillis; 
+        scene3LedState = !scene3LedState; 
+
+        digitalWrite(led3Pin, scene3LedState); 
+        if (scene3LedState == true) { 
+
+            scene3Interval = random(40, 100); 
+
+        } else { 
+
+            scene3Interval = random(80, 400); 
+
+        }
+    } 
+
+} else { 
+    scene3LedState = false; 
+
+    digitalWrite(led3Pin, LOW); 
+}
 }
