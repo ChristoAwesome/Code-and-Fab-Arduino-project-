@@ -25,15 +25,36 @@ const int led2Pin = 10;
 const int led3Pin = 13;
 const int led4Pin = 3;
 
-// Variables for Switch
-int lastSwitchState = HIGH;
-bool fireActive = false;
+// Scene 6 Fading LEDs: Pins and Effects
 
-// Variables for Servo Movement
+const int scene6SingleLightPin = A0;
+const int scene6PairLightsPin = A1;
+int scene6SingleBrightness = 255;
+int scene6PairBrightness = 0;
+bool scene6TransitionStarted = false;
+unsigned long scene6FadePreviousMillis = 0;
+const unsigned long scene6FadeInterval = 10;
+
+// Scene 3 Flicker Lights: Effects
+bool scene3LedState = false; 
+unsigned long scene3previousMillis = 0; 
+unsigned long scene3Interval = 200; 
+
+// Scene 5 Fire Servos
+const int servo1Pin = 5;
+const int servo2Pin = 2;
+int activeScene = 0;
 int servoPosition = 0;
 unsigned long previousMillis = 0;
-
 const unsigned long movementInterval = 500;
+
+// Previous switch states
+int lastSwitch1State = HIGH;
+int lastSwitch2State = HIGH;
+int lastSwitch3State = HIGH;
+int lastSwitch4State = HIGH;
+int lastSwitch5State = HIGH;
+int lastSwitch6State = HIGH;
 
 void setup() {
   pinMode(switchPin, INPUT_PULLUP);
