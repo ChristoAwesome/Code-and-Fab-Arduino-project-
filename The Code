@@ -84,8 +84,25 @@ void setup() {
 }
 
 void loop() {
+//   // SCENE 1
+  int currentSwitch1State = digitalRead(switch1Pin);
 
-// continue button code
-// continue led code
+  if (currentSwitch1State == LOW && lastSwitch1State == HIGH) {
+    turnAllLedsOff();
+    activeScene = 1;
+    digitalWrite(led1Pin, HIGH);
+  }
 
+  lastSwitch1State = currentSwitch1State;
+
+//   // SCENE 2
+  int currentSwitch2State = digitalRead(switch2Pin);
+
+  if (currentSwitch2State == LOW && lastSwitch2State == HIGH) {
+    turnAllLedsOff();
+    activeScene = 2;
+    digitalWrite(led2Pin, HIGH);
+  }
+
+  lastSwitch2State = currentSwitch2State;
 }
