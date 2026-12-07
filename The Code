@@ -1,13 +1,29 @@
+/* 
+Fall Into Fascism
+
+Team Name: The Spammers
+Team Members: Christopher and Christian
+Description: Blah Blah Blah
+*/ 
+
 #include <Servo.h>
 
 
 Servo servo1;
 Servo servo2;
 
-// Arduino pin assignments (TEMPORARY)
-const int switchPin = 2;
-const int servo1Pin = 9;
-const int servo2Pin = 10;
+// Scene switches and LEDs
+const int switch1Pin = 7;
+const int switch2Pin = 9;
+const int switch3Pin = 12;
+const int switch4Pin = 6;
+const int switch5Pin = 4;
+const int switch6Pin = 11;
+
+const int led1Pin = 8;
+const int led2Pin = 10;
+const int led3Pin = 13;
+const int led4Pin = 3;
 
 // Variables for Switch
 int lastSwitchState = HIGH;
