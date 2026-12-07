@@ -1,27 +1,82 @@
+/* 
+Fall Into Fascism
+
+Team Name: The Spammers
+Team Members: Christopher and Christian
+Description: In this program, we turn on LED lights in five of our six scenes, flipping between fading and flickering.
+We also have 180 degree servos that spin during one of our scenes, when the button is pressed. 
+*/ 
+
 #include <Servo.h>
 
 
 Servo servo1;
 Servo servo2;
 
-// Arduino pin assignments (TEMPORARY)
-const int switchPin = 2;
-const int servo1Pin = 9;
-const int servo2Pin = 10;
+// Scene switches and LEDs
+const int switch1Pin = 7;
+const int switch2Pin = 9;
+const int switch3Pin = 12;
+const int switch4Pin = 6;
+const int switch5Pin = 4;
+const int switch6Pin = 11;
 
-// Variables for Switch
-int lastSwitchState = HIGH;
-bool fireActive = false;
+const int led1Pin = 8;
+const int led2Pin = 10;
+const int led3Pin = 13;
+const int led4Pin = 3;
 
-// Variables for Servo Movement
+// Scene 6 Fading LEDs: Pins and Effects
+
+const int scene6SingleLightPin = A0;
+const int scene6PairLightsPin = A1;
+int scene6SingleBrightness = 255;
+int scene6PairBrightness = 0;
+bool scene6TransitionStarted = false;
+unsigned long scene6FadePreviousMillis = 0;
+const unsigned long scene6FadeInterval = 10;
+
+// Scene 3 Flicker Lights: Effects
+bool scene3LedState = false; 
+unsigned long scene3previousMillis = 0; 
+unsigned long scene3Interval = 200; 
+
+// Scene 5 Fire Servos
+const int servo1Pin = 5;
+const int servo2Pin = 2;
+int activeScene = 0;
 int servoPosition = 0;
 unsigned long previousMillis = 0;
-
 const unsigned long movementInterval = 500;
 
-void setup() {
-  pinMode(switchPin, INPUT_PULLUP);
+// Previous Switch States
+int lastSwitch1State = HIGH;
+int lastSwitch2State = HIGH;
+int lastSwitch3State = HIGH;
+int lastSwitch4State = HIGH;
+int lastSwitch5State = HIGH;
+int lastSwitch6State = HIGH;
 
+void setup() {
+
+  pinMode(switch1Pin, INPUT_PULLUP);
+  pinMode(switch2Pin, INPUT_PULLUP);
+  pinMode(switch3Pin, INPUT_PULLUP);
+  pinMode(switch4Pin, INPUT_PULLUP);
+  pinMode(switch5Pin, INPUT_PULLUP);
+  pinMode(switch6Pin, INPUT_PULLUP);
+
+  pinMode(led1Pin, OUTPUT);
+  pinMode(led2Pin, OUTPUT);
+  pinMode(led3Pin, OUTPUT);
+  pinMode(led4Pin, OUTPUT);
+  pinMode(scene6SingleLightPin, OUTPUT);
+  pinMode(scene6PairLightsPin, OUTPUT);
+
+  // Turn all LEDs off Initially
+  turnAllLedsOff();
+
+  // Attach Servos
   servo1.attach(servo1Pin);
   servo2.attach(servo2Pin);
   servo1.write(0);
@@ -29,8 +84,194 @@ void setup() {
 }
 
 void loop() {
+//   // SCENE 1
+  int currentSwitch1State = digitalRead(switch1Pin);
 
-// continue button code
-// continue led code
+// Conditional Statement
+  if (currentSwitch1State == LOW && lastSwitch1State == HIGH) {
+    turnAllLedsOff();
+    activeScene = 1;
+    digitalWrite(led1Pin, HIGH);
+  }
 
+  lastSwitch1State = currentSwitch1State;
+
+//   // SCENE 2
+  int currentSwitch2State = digitalRead(switch2Pin);
+
+// Conditional Statement
+  if (currentSwitch2State == LOW && lastSwitch2State == HIGH) {
+    turnAllLedsOff();
+    activeScene = 2;
+    digitalWrite(led2Pin, HIGH);
+  }
+
+  lastSwitch2State = currentSwitch2State;
+
+//   // SCENE 3
+  int currentSwitch3State = digitalRead(switch3Pin); 
+
+// Conditional Statement
+if (currentSwitch3State == LOW && lastSwitch3State == HIGH) { 
+
+    turnAllLedsOff(); 
+
+// Setup for Flickering Lights
+    activeScene = 3; 
+    scene3LedState = false; 
+    scene3previousMillis = millis(); 
+    scene3Interval = random(150, 500); 
+
+} 
+
+  lastSwitch3State = currentSwitch3State;
+
+//   // SCENE 3 FLICKERED LIGHTS
+if (activeScene == 3) { 
+
+    unsigned long currentMillis = millis(); 
+
+// Conditional Statement
+    if (currentMillis - scene3previousMillis >= scene3Interval) { 
+        scene3previousMillis = currentMillis; 
+        scene3LedState = !scene3LedState; 
+
+        digitalWrite(led3Pin, scene3LedState); 
+        if (scene3LedState == true) { 
+
+            scene3Interval = random(40, 100); 
+
+        } else { 
+
+            scene3Interval = random(80, 400); 
+
+        }
+    } 
+
+} else { 
+    scene3LedState = false; 
+
+    digitalWrite(led3Pin, LOW); 
+}
+
+//   // SCENE 4
+  int currentSwitch4State = digitalRead(switch4Pin);
+
+// Conditional Statement
+  if (currentSwitch4State == LOW && lastSwitch4State == HIGH) {
+    turnAllLedsOff();
+    activeScene = 4;
+    digitalWrite(led4Pin, HIGH);
+  }
+
+  lastSwitch4State = currentSwitch4State;
+
+//   // SCENE 5 - FIRE
+  int currentSwitch5State = digitalRead(switch5Pin);
+
+// Conditional Statement
+  if (currentSwitch5State == LOW && lastSwitch5State == HIGH) {
+    turnAllLedsOff();
+    activeScene = 5;
+
+// Servo Set-up for Fire Animation
+    previousMillis = millis();
+    servoPosition = 0;
+
+    servo1.write(0);
+    servo2.write(180);
+  }
+
+  lastSwitch5State = currentSwitch5State;
+
+//   // FIRE ANIMATION
+  if (activeScene == 5) {
+
+    unsigned long currentMillis = millis();
+
+    if (currentMillis - previousMillis >= movementInterval) {
+
+      previousMillis = currentMillis;
+
+      if (servoPosition == 0) {
+        servoPosition = 90;
+      } else {
+        servoPosition = 0;
+      }
+
+      servo1.write(servoPosition);
+      servo2.write(180 - servoPosition);
+    }
+
+  } else {
+
+    // Return servos to Starting Position when leaving Scene 5
+    if (servoPosition != 0) {
+      servoPosition = 0;
+      servo1.write(0);
+      servo2.write(180);
+    }
+  }
+
+// SCENE 6
+int currentSwitch6State = digitalRead(switch6Pin);
+
+if (currentSwitch6State == LOW && lastSwitch6State == HIGH) {
+
+  if (activeScene != 6) {
+
+    // First press: Activate Scene 6
+    turnAllLedsOff();
+    activeScene = 6;
+
+    scene6SingleBrightness = 255;
+    scene6PairBrightness = 0;
+
+    scene6TransitionStarted = false;
+    scene6FadePreviousMillis = millis();
+
+  } else if (!scene6TransitionStarted) {
+
+    // Second press: begin the transition
+    scene6TransitionStarted = true;
+    scene6FadePreviousMillis = millis();
+
+  }
+}
+
+// SCENE 6 FADING
+if (activeScene == 6 && scene6TransitionStarted) {
+
+  unsigned long currentMillis = millis();
+
+  if (currentMillis - scene6FadePreviousMillis >= scene6FadeInterval) {
+
+    scene6FadePreviousMillis = currentMillis;
+
+    // This code fades the first single light out
+    if (scene6SingleBrightness > 5) {
+      scene6SingleBrightness -= 5;
+    } else {
+      scene6SingleBrightness = 0;
+    }
+
+    // This code fades the second pair of two lights in
+    if (scene6PairBrightness < 250) {
+      scene6PairBrightness += 5;
+    } else {
+      scene6PairBrightness = 255;
+    }
+  }
+}
+
+}
+
+// // TURN ALL SCENE LEDs OFF, and end the code
+void turnAllLedsOff() {
+  digitalWrite(led1Pin, LOW);
+  digitalWrite(led2Pin, LOW);
+  digitalWrite(led3Pin, LOW);
+  digitalWrite(led4Pin, LOW);
+  digitalWrite(scene6SingleLightPin, LOW);
+  digitalWrite(scene6PairLightsPin, LOW);
 }
