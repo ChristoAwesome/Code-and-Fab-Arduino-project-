@@ -148,4 +148,122 @@ if (activeScene == 3) {
 
     digitalWrite(led3Pin, LOW); 
 }
+
+//   // SCENE 4
+  int currentSwitch4State = digitalRead(switch4Pin);
+
+  if (currentSwitch4State == LOW && lastSwitch4State == HIGH) {
+    turnAllLedsOff();
+    activeScene = 4;
+    digitalWrite(led4Pin, HIGH);
+  }
+
+  lastSwitch4State = currentSwitch4State;
+
+//   // SCENE 5 - FIRE
+  int currentSwitch5State = digitalRead(switch5Pin);
+
+  if (currentSwitch5State == LOW && lastSwitch5State == HIGH) {
+    turnAllLedsOff();
+    activeScene = 5;
+
+    previousMillis = millis();
+    servoPosition = 0;
+
+    servo1.write(0);
+    servo2.write(180);
+  }
+
+  lastSwitch5State = currentSwitch5State;
+
+//   // FIRE ANIMATION
+  if (activeScene == 5) {
+
+    unsigned long currentMillis = millis();
+
+    if (currentMillis - previousMillis >= movementInterval) {
+
+      previousMillis = currentMillis;
+
+      if (servoPosition == 0) {
+        servoPosition = 90;
+      } else {
+        servoPosition = 0;
+      }
+
+      servo1.write(servoPosition);
+      servo2.write(180 - servoPosition);
+    }
+
+  } else {
+
+    // Return servos to starting position when leaving Scene 5
+    if (servoPosition != 0) {
+      servoPosition = 0;
+      servo1.write(0);
+      servo2.write(180);
+    }
+  }
+
+// SCENE 6
+int currentSwitch6State = digitalRead(switch6Pin);
+
+if (currentSwitch6State == LOW && lastSwitch6State == HIGH) {
+
+  if (activeScene != 6) {
+
+    // First press: activate Scene 6
+    turnAllLedsOff();
+    activeScene = 6;
+
+    scene6SingleBrightness = 255;
+    scene6PairBrightness = 0;
+
+    scene6TransitionStarted = false;
+    scene6FadePreviousMillis = millis();
+
+  } else if (!scene6TransitionStarted) {
+
+    // Second press: begin the transition
+    scene6TransitionStarted = true;
+    scene6FadePreviousMillis = millis();
+
+  }
+}
+
+// SCENE 6 FADING
+if (activeScene == 6 && scene6TransitionStarted) {
+
+  unsigned long currentMillis = millis();
+
+  if (currentMillis - scene6FadePreviousMillis >= scene6FadeInterval) {
+
+    scene6FadePreviousMillis = currentMillis;
+
+    // Fade the single light out
+    if (scene6SingleBrightness > 5) {
+      scene6SingleBrightness -= 5;
+    } else {
+      scene6SingleBrightness = 0;
+    }
+
+    // Fade the two lights in
+    if (scene6PairBrightness < 250) {
+      scene6PairBrightness += 5;
+    } else {
+      scene6PairBrightness = 255;
+    }
+  }
+}
+
+}
+
+// // TURN ALL SCENE LEDs OFF
+void turnAllLedsOff() {
+  digitalWrite(led1Pin, LOW);
+  digitalWrite(led2Pin, LOW);
+  digitalWrite(led3Pin, LOW);
+  digitalWrite(led4Pin, LOW);
+  digitalWrite(scene6SingleLightPin, LOW);
+  digitalWrite(scene6PairLightsPin, LOW);
 }
