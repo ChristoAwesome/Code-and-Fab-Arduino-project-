@@ -48,7 +48,7 @@ int servoPosition = 0;
 unsigned long previousMillis = 0;
 const unsigned long movementInterval = 500;
 
-// Previous switch states
+// Previous Switch States
 int lastSwitch1State = HIGH;
 int lastSwitch2State = HIGH;
 int lastSwitch3State = HIGH;
@@ -57,10 +57,28 @@ int lastSwitch5State = HIGH;
 int lastSwitch6State = HIGH;
 
 void setup() {
-  pinMode(switchPin, INPUT_PULLUP);
 
+  pinMode(switch1Pin, INPUT_PULLUP);
+  pinMode(switch2Pin, INPUT_PULLUP);
+  pinMode(switch3Pin, INPUT_PULLUP);
+  pinMode(switch4Pin, INPUT_PULLUP);
+  pinMode(switch5Pin, INPUT_PULLUP);
+  pinMode(switch6Pin, INPUT_PULLUP);
+
+  pinMode(led1Pin, OUTPUT);
+  pinMode(led2Pin, OUTPUT);
+  pinMode(led3Pin, OUTPUT);
+  pinMode(led4Pin, OUTPUT);
+  pinMode(scene6SingleLightPin, OUTPUT);
+  pinMode(scene6PairLightsPin, OUTPUT);
+
+  // Turn all LEDs off initially
+  turnAllLedsOff();
+
+  // Attach Servos
   servo1.attach(servo1Pin);
   servo2.attach(servo2Pin);
+
   servo1.write(0);
   servo2.write(0);
 }
