@@ -3,7 +3,8 @@ Fall Into Fascism
 
 Team Name: The Spammers
 Team Members: Christopher and Christian
-Description: Blah Blah Blah
+Description: In this program, we turn on LED lights in five of our six scenes, flipping between fading and flickering.
+We also have 180 degree servos that spin during one of our scenes, when the button is pressed. 
 */ 
 
 #include <Servo.h>
@@ -72,13 +73,12 @@ void setup() {
   pinMode(scene6SingleLightPin, OUTPUT);
   pinMode(scene6PairLightsPin, OUTPUT);
 
-  // Turn all LEDs off initially
+  // Turn all LEDs off Initially
   turnAllLedsOff();
 
   // Attach Servos
   servo1.attach(servo1Pin);
   servo2.attach(servo2Pin);
-
   servo1.write(0);
   servo2.write(0);
 }
@@ -87,6 +87,7 @@ void loop() {
 //   // SCENE 1
   int currentSwitch1State = digitalRead(switch1Pin);
 
+// Conditional Statement
   if (currentSwitch1State == LOW && lastSwitch1State == HIGH) {
     turnAllLedsOff();
     activeScene = 1;
@@ -98,6 +99,7 @@ void loop() {
 //   // SCENE 2
   int currentSwitch2State = digitalRead(switch2Pin);
 
+// Conditional Statement
   if (currentSwitch2State == LOW && lastSwitch2State == HIGH) {
     turnAllLedsOff();
     activeScene = 2;
@@ -109,10 +111,12 @@ void loop() {
 //   // SCENE 3
   int currentSwitch3State = digitalRead(switch3Pin); 
 
+// Conditional Statement
 if (currentSwitch3State == LOW && lastSwitch3State == HIGH) { 
 
     turnAllLedsOff(); 
 
+// Setup for Flickering Lights
     activeScene = 3; 
     scene3LedState = false; 
     scene3previousMillis = millis(); 
@@ -127,6 +131,7 @@ if (activeScene == 3) {
 
     unsigned long currentMillis = millis(); 
 
+// Conditional Statement
     if (currentMillis - scene3previousMillis >= scene3Interval) { 
         scene3previousMillis = currentMillis; 
         scene3LedState = !scene3LedState; 
@@ -152,6 +157,7 @@ if (activeScene == 3) {
 //   // SCENE 4
   int currentSwitch4State = digitalRead(switch4Pin);
 
+// Conditional Statement
   if (currentSwitch4State == LOW && lastSwitch4State == HIGH) {
     turnAllLedsOff();
     activeScene = 4;
@@ -163,10 +169,12 @@ if (activeScene == 3) {
 //   // SCENE 5 - FIRE
   int currentSwitch5State = digitalRead(switch5Pin);
 
+// Conditional Statement
   if (currentSwitch5State == LOW && lastSwitch5State == HIGH) {
     turnAllLedsOff();
     activeScene = 5;
 
+// Servo Set-up for Fire Animation
     previousMillis = millis();
     servoPosition = 0;
 
@@ -197,7 +205,7 @@ if (activeScene == 3) {
 
   } else {
 
-    // Return servos to starting position when leaving Scene 5
+    // Return servos to Starting Position when leaving Scene 5
     if (servoPosition != 0) {
       servoPosition = 0;
       servo1.write(0);
@@ -212,7 +220,7 @@ if (currentSwitch6State == LOW && lastSwitch6State == HIGH) {
 
   if (activeScene != 6) {
 
-    // First press: activate Scene 6
+    // First press: Activate Scene 6
     turnAllLedsOff();
     activeScene = 6;
 
@@ -240,14 +248,14 @@ if (activeScene == 6 && scene6TransitionStarted) {
 
     scene6FadePreviousMillis = currentMillis;
 
-    // Fade the single light out
+    // This code fades the first single light out
     if (scene6SingleBrightness > 5) {
       scene6SingleBrightness -= 5;
     } else {
       scene6SingleBrightness = 0;
     }
 
-    // Fade the two lights in
+    // This code fades the second pair of two lights in
     if (scene6PairBrightness < 250) {
       scene6PairBrightness += 5;
     } else {
@@ -258,7 +266,7 @@ if (activeScene == 6 && scene6TransitionStarted) {
 
 }
 
-// // TURN ALL SCENE LEDs OFF
+// // TURN ALL SCENE LEDs OFF, and end the code
 void turnAllLedsOff() {
   digitalWrite(led1Pin, LOW);
   digitalWrite(led2Pin, LOW);
